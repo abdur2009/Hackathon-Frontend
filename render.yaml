@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: healthmate-backend
+    env: node
+    plan: free
+    buildCommand: cd backend && npm install
+    startCommand: cd backend && node server.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        fromDatabase:
+          name: healthmate-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PORT
+        value: 10000
+      - key: FRONTEND_URL
+        value: https://healthmate-frontend.onrender.com
+      - key: OPENAI_API_KEY
+        value: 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
+
+  - type: web
+    name: healthmate-frontend
+    env: static
+    buildCommand: npm install && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: VITE_BACKEND_URL
+        value: https://hackathon-backend-ecmp.onrender.com/api
+
+databases:
+  - name: healthmate-db
+    plan: free
